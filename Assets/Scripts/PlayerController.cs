@@ -9,6 +9,7 @@ public class PlayerController : MonoBehaviour {
 	
 	// Create public variables for player speed, and for the Text UI game objects
 	public float speed;
+	public float jumpForce;
 	public Text countText;
 	public Text winText;
 
@@ -16,7 +17,8 @@ public class PlayerController : MonoBehaviour {
 	private Rigidbody rb;
 	private int count;
 
-	// At the start of the game..
+	private bool grounded = true;
+	// At the start of the game
 	void Start ()
 	{
 		// Assign the Rigidbody component to our private rb variable
@@ -32,7 +34,15 @@ public class PlayerController : MonoBehaviour {
 		winText.text = "";
 	}
 
-	// Each physics step..
+	// When space pressed, the RigidObject will go up
+	void Update()
+	{
+		if (Input.GetKeyDown(KeyCode.Space) && grounded)
+		{
+			rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+			grounded = false;
+		}
+	} 
 	void FixedUpdate ()
 	{
 		// Set some local float variables equal to the value of our Horizontal and Vertical Inputs
@@ -64,7 +74,14 @@ public class PlayerController : MonoBehaviour {
 			SetCountText ();
 		}
 	}
-
+	// Reset grounded when played touches ground
+	void OnCollisionEnter(Collision collision)
+	{
+		if (collision.gameObject.CompareTag("Ground"))
+		{
+			grounded = true;
+		}
+	}
 	// Create a standalone function that can update the 'countText' UI and check if the required amount to win has been achieved
 	void SetCountText()
 	{
@@ -72,7 +89,7 @@ public class PlayerController : MonoBehaviour {
 		countText.text = "Count: " + count.ToString ();
 
 		// Check if our 'count' is equal to or exceeded 12
-		if (count >= 12) 
+		if (count >= 16) 
 		{
 			// Set the text value of our 'winText'
 			winText.text = "You Win!";
